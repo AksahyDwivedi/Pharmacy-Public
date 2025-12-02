@@ -1,0 +1,42 @@
+{
+  "annotations": {
+    "changelogDate": "20251201160259"
+  },
+  "applications": "*",
+  "fields": [
+    {
+      "fieldName": "paymentDate",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "paymentMethod",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "paymentStatus",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "amountPaid",
+      "fieldType": "BigDecimal"
+    }
+  ],
+  "name": "SupplierPayments",
+  "relationships": [
+    {
+      "otherEntityName": "suppliers",
+      "otherEntityRelationshipName": "supplierPayments",
+      "relationshipName": "suppliers",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "purchases",
+      "otherEntityRelationshipName": "supplierPayments",
+      "relationshipName": "purchases",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

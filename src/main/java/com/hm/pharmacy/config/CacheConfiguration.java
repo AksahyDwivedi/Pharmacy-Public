@@ -1,0 +1,94 @@
+package com.hm.pharmacy.config;
+
+import java.time.Duration;
+import org.ehcache.config.builders.*;
+import org.ehcache.jsr107.Eh107Configuration;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.cache.JCacheManagerCustomizer;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.boot.info.GitProperties;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.interceptor.KeyGenerator;
+import org.springframework.context.annotation.*;
+import tech.jhipster.config.JHipsterProperties;
+import tech.jhipster.config.cache.PrefixedKeyGenerator;
+
+@Configuration
+@EnableCaching
+public class CacheConfiguration {
+
+    private GitProperties gitProperties;
+    private BuildProperties buildProperties;
+    private final javax.cache.configuration.Configuration<Object, Object> jcacheConfiguration;
+
+    public CacheConfiguration(JHipsterProperties jHipsterProperties) {
+        JHipsterProperties.Cache.Ehcache ehcache = jHipsterProperties.getCache().getEhcache();
+
+        jcacheConfiguration = Eh107Configuration.fromEhcacheCacheConfiguration(
+            CacheConfigurationBuilder.newCacheConfigurationBuilder(
+                Object.class,
+                Object.class,
+                ResourcePoolsBuilder.heap(ehcache.getMaxEntries())
+            )
+                .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(Duration.ofSeconds(ehcache.getTimeToLiveSeconds())))
+                .build()
+        );
+    }
+
+    @Bean
+    public JCacheManagerCustomizer cacheManagerCustomizer() {
+        return cm -> {
+            createCache(cm, com.hm.pharmacy.repository.UserRepository.USERS_BY_LOGIN_CACHE);
+            createCache(cm, com.hm.pharmacy.repository.UserRepository.USERS_BY_EMAIL_CACHE);
+            createCache(cm, com.hm.pharmacy.domain.Authority.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Medicines.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Medicines.class.getName() + ".purchaseItems");
+            createCache(cm, com.hm.pharmacy.domain.Medicines.class.getName() + ".medicineBatches");
+            createCache(cm, com.hm.pharmacy.domain.Medicines.class.getName() + ".saleItems");
+            createCache(cm, com.hm.pharmacy.domain.MedicineBatches.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Customers.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Customers.class.getName() + ".prescriptions");
+            createCache(cm, com.hm.pharmacy.domain.Customers.class.getName() + ".sales");
+            createCache(cm, com.hm.pharmacy.domain.Suppliers.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Suppliers.class.getName() + ".purchases");
+            createCache(cm, com.hm.pharmacy.domain.Suppliers.class.getName() + ".supplierPayments");
+            createCache(cm, com.hm.pharmacy.domain.Purchases.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Purchases.class.getName() + ".purchaseItems");
+            createCache(cm, com.hm.pharmacy.domain.Purchases.class.getName() + ".medicineBatches");
+            createCache(cm, com.hm.pharmacy.domain.Purchases.class.getName() + ".supplierPayments");
+            createCache(cm, com.hm.pharmacy.domain.PurchaseItems.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Sales.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Sales.class.getName() + ".saleItems");
+            createCache(cm, com.hm.pharmacy.domain.Sales.class.getName() + ".payments");
+            createCache(cm, com.hm.pharmacy.domain.SaleItems.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Prescriptions.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.Payments.class.getName());
+            createCache(cm, com.hm.pharmacy.domain.SupplierPayments.class.getName());
+            // jhipster-needle-ehcache-add-entry
+        };
+    }
+
+    private void createCache(javax.cache.CacheManager cm, String cacheName) {
+        javax.cache.Cache<Object, Object> cache = cm.getCache(cacheName);
+        if (cache != null) {
+            cache.clear();
+        } else {
+            cm.createCache(cacheName, jcacheConfiguration);
+        }
+    }
+
+    @Autowired(required = false)
+    public void setGitProperties(GitProperties gitProperties) {
+        this.gitProperties = gitProperties;
+    }
+
+    @Autowired(required = false)
+    public void setBuildProperties(BuildProperties buildProperties) {
+        this.buildProperties = buildProperties;
+    }
+
+    @Bean
+    public KeyGenerator keyGenerator() {
+        return new PrefixedKeyGenerator(this.gitProperties, this.buildProperties);
+    }
+}
